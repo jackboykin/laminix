@@ -106,7 +106,7 @@ reshim() {
 }
 
 writeLayers() {
-  local propagated=nix-support/propagated-user-env-packages prop=() dir rel layer e hide n=0
+  local propagated=nix-support/propagated-user-env-packages prop=() dir rel layer e drop icons n=0
   ((${#layers[@]})) || return 0
   own "$propagated"
   if [[ -e $src/$propagated ]]; then
@@ -117,17 +117,25 @@ writeLayers() {
     rel=${dir#"$NIX_STORE"/*/}
     layer=$dst/nix-support/layers/$((n++))
     mkdir -p "$(dirname "$layer/$rel")"
-    hide=" "
+    drop=()
     for e in $exclude; do
-      [[ $e == "$rel"/* ]] && hide+="${e#"$rel"/} "
+      [[ $e == "$rel"/* ]] && drop+=("${e#"$rel"/}")
     done
-    if [[ $hide == " " ]]; then
-      ln -s "$dir" "$layer/$rel"
-    else
+    # gtk-update-icon-cache rejects a name with a space or a non-ASCII byte,
+    # which fails the build of any profile that caches the theme.
+    icons=$dir/icons
+    [[ ${rel##*/} == icons ]] && icons=$dir
+    while IFS= read -r -d "" e; do
+      drop+=("${e#"$dir"/}")
+    done < <([[ -d $icons ]] && LC_ALL=C find -L "$icons" -mindepth 1 -name '*[^!-~]*' -prune -print0)
+    if ((${#drop[@]})); then
       mkdir "$layer/$rel"
-      while IFS= read -r -d "" e; do
-        [[ $hide == *" ${e##*/} "* ]] || ln -s "$e" "$layer/$rel/"
-      done < <(find -H "$dir" -mindepth 1 -maxdepth 1 -print0)
+      find -H "$dir" -mindepth 1 -maxdepth 1 -exec ln -st "$layer/$rel" {} +
+      for e in "${drop[@]}"; do
+        src=$dir dst=$layer/$rel own "$e"
+      done
+    else
+      ln -s "$dir" "$layer/$rel"
     fi
     prop+=("$layer")
   done < <(printf '%s\n' "${layers[@]}" | sort -u)

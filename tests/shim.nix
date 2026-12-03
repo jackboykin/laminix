@@ -36,7 +36,7 @@ let
 
   dep = runCommand "laminix-test-dep" { } ''
     mkdir -p $out/share/icons/hicolor $out/share/dbus-1/services $out/lib/qt-6/plugins $out/share/gsettings-schemas/dep
-    touch $out/share/icons/hicolor/dep.png $out/share/dbus-1/services/dep.service $out/share/dep.list
+    touch $out/share/icons/hicolor/dep.png "$out/share/icons/hicolor/dep copy.png" $out/share/dbus-1/services/dep.service $out/share/dep.list
     touch $out/lib/qt-6/plugins/dep.so $out/share/gsettings-schemas/dep/schema
   '';
 
@@ -188,6 +188,7 @@ in
 
     e=${env}
     [[ -e $e/share/icons/hicolor/dep.png ]]
+    [[ ! -e "$e/share/icons/hicolor/dep copy.png" ]]
     [[ -e $e/lib/qt-6/plugins/dep.so ]]
     [[ ! -e $e/share/dbus-1/services/dep.service ]]
     [[ ! -e $e/share/dep.list ]]
