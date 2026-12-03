@@ -18,6 +18,8 @@ pkgs.testers.runNixOSTest {
       user = "alice";
     };
     services.desktopManager.plasma6.enable = true;
+    # Defaults on with xserver, which many Plasma systems still set.
+    gtk.iconCache.enable = true;
     security.polkit.extraConfig = ''
       polkit.addRule(function (action, subject) {
         if (action.id == "org.kde.kio.admin.commands" && subject.user == "alice") return polkit.Result.YES;
