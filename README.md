@@ -44,7 +44,7 @@ Qt programs gain the most. GTK programs typically gain little.
 
 ## Install
 
-laminix supports NixOS 26.05 and unstable. Add the flake to your inputs:
+laminix supports the two newest NixOS releases and unstable. Add the flake to your inputs:
 
 ```nix
 {

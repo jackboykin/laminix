@@ -12,12 +12,25 @@ permissions:
   contents: read
 
 jobs:
+  # Unstable and the two newest releases, which nixpkgs' oldestSupportedRelease
+  # asks out-of-tree modules to keep working with.
+  branches:
+    runs-on: ubuntu-latest
+    outputs:
+      nixpkgs: ${{ steps.list.outputs.nixpkgs }}
+    steps:
+      - id: list
+        run: |
+          mapfile -t releases < <(git ls-remote https://github.com/NixOS/nixpkgs 'refs/heads/nixos-[0-9]*' | grep -oE 'nixos-[0-9]{2}\.[0-9]{2}$' | sort -V | tail -2)
+          echo "nixpkgs=$(jq -cn '$ARGS.positional' --args nixos-unstable "${releases[@]}")" >>"$GITHUB_OUTPUT"
+
   check:
+    needs: branches
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        nixpkgs: [nixos-unstable, nixos-26.05]
+        nixpkgs: ${{ fromJSON(needs.branches.outputs.nixpkgs) }}
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
